@@ -136,6 +136,11 @@ class _MemoScreenState extends State<MemoScreen> {
 
   void _applyRemoteText(String newText) {
     if (_controller.text != newText) {
+      // ★ 동시 편집 방지: 로컬에서 편집 중(미전송 변경 있음)이면 원격 업데이트 스킵
+      if (_hasUnsentChanges) {
+        debugPrint('[Memo] Skipping remote update - local changes pending');
+        return;
+      }
       _isUpdatingFromRemote = true;
       // 현재 포커스 유지 처리
       var selection = _controller.selection;
